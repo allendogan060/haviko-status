@@ -3,220 +3,542 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#094038">
-  <meta name="description" content="Aktueller Systemstatus von Haviko.">
-  <link rel="icon" type="image/png" sizes="48x48" href="https://login.haviko.de/assets/favicon-48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="https://login.haviko.de/assets/apple-touch-icon.png">
-  <title>Systemstatus - Haviko</title>
+  <meta name="theme-color" content="#0a5a49">
+  <meta name="description" content="Aktueller Systemstatus und Verfügbarkeit der letzten 90 Tage für alle Dienste von HAVIKO.">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/haviko-mark-32.png?v=1">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/haviko-mark-48.png?v=1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/haviko-mark-192.png?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/haviko-mark-180.png?v=1">
+  <title>Systemstatus - HAVIKO</title>
   <style>
     :root {
-      --forest: #075f4e;
+      color-scheme: light;
+      --forest: #0a5a49;
       --forest-deep: #063c32;
       --action: #087966;
-      --ink: #14211d;
-      --muted: #687671;
-      --line: #d9e4e0;
-      --surface: #ffffff;
-      --green: #0a8f52;
-      --red: #c23b3b;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      --leaf: #0a8f70;
+      --ink: #15201d;
+      --muted: #66726e;
+      --beige: #f6f1ea;
+      --beige-deep: #ede5d8;
+      --card: #fffdf9;
+      --line: rgba(10, 90, 73, 0.10);
+      --amber: #d4911c;
+      --amber-ink: #8a5a08;
+      --red: #c8443a;
+      --red-ink: #9b2c24;
+      --empty: #e6ddcf;
+      --radius: 22px;
+      --shadow: 0 1px 2px rgba(10, 90, 73, 0.04), 0 12px 32px rgba(10, 90, 73, 0.07);
+      --rounded: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; min-height: 100dvh; color: var(--ink); background: #f4f8f6; }
-    .shell { width: min(100%, 720px); margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 18px max(40px, env(safe-area-inset-bottom)); }
-    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--forest-deep); font-size: 18px; font-weight: 800; text-decoration: none; }
-    .brand img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 8px 22px rgba(7,95,78,.2); }
-    .summary { display: flex; align-items: center; gap: 14px; margin: 34px 0 28px; padding: 22px; border-radius: 18px; background: var(--surface); border: 1px solid rgba(7,95,78,.14); box-shadow: 0 16px 44px rgba(6,60,50,.08); }
-    .summary-dot { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto; }
-    .summary h1 { margin: 0; font-size: 21px; }
-    .summary p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-    .maintenance { display: none; margin-bottom: 22px; padding: 16px 18px; border-radius: 14px; background: #fff3e6; border: 1px solid #f4c98d; color: #8a5a12; font-size: 14px; line-height: 1.5; }
-    .maintenance.visible { display: block; }
-    .list { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden; }
-    .row { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
-    .row:last-child { border-bottom: 0; }
-    .row-dot { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; }
-    .row-label { flex: 1; font-size: 15px; font-weight: 650; }
-    .row-note { color: var(--muted); font-size: 13px; }
-    .row-status { font-size: 13px; font-weight: 700; }
-    .row-status.ok { color: var(--green); }
-    .row-status.down { color: var(--red); }
-    .updated { margin-top: 18px; color: var(--muted); font-size: 12px; }
-    .loading { color: var(--muted); font-size: 14px; }
-    .site-footer {
-      margin-top: 40px;
-      padding: 28px 0 max(28px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--line);
-    }
-    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; }
+    html, body { margin: 0; min-width: 320px; min-height: 100dvh; background: var(--beige); color: var(--ink); font-family: var(--text); -webkit-font-smoothing: antialiased; }
+    .shell { width: min(100%, 860px); margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 18px max(32px, env(safe-area-inset-bottom)); }
+
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .status-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--forest); text-decoration: none; }
+    .status-brand img { display: block; width: 92px; height: auto; }
+    .brand-tag { padding: 4px 10px; border-radius: 999px; background: rgba(10, 90, 73, 0.09); color: var(--forest); font: 700 12px/1.2 var(--text); letter-spacing: 0.02em; }
+    .top-link { color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+    .top-link:hover { color: var(--forest); }
+
+    .hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; margin: 26px 0 22px; padding: 26px 26px 24px; border-radius: 26px; color: #fff;
+      background: linear-gradient(135deg, var(--leaf) 0%, var(--action) 45%, var(--forest) 100%); box-shadow: 0 18px 44px rgba(10, 90, 73, 0.22); }
+    .hero::after { content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+    .hero[data-level="degraded"], .hero[data-level="maintenance"] { background: linear-gradient(135deg, #dca33a 0%, #c4841a 55%, #9c6410 100%); box-shadow: 0 18px 44px rgba(156, 100, 16, 0.22); }
+    .hero[data-level="outage"] { background: linear-gradient(135deg, #d9584d 0%, #c13f35 55%, #962a22 100%); box-shadow: 0 18px 44px rgba(150, 42, 34, 0.22); }
+    .hero[data-level="loading"], .hero[data-level="unknown"] { background: linear-gradient(135deg, #7d8a85 0%, #5f6d68 100%); box-shadow: 0 18px 44px rgba(20, 35, 32, 0.14); }
+    .hero-icon { position: relative; z-index: 1; display: grid; place-items: center; flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+    .hero-icon svg { width: 30px; height: 30px; }
+    .hero-text { position: relative; z-index: 1; min-width: 0; }
+    .hero h1 { margin: 0; font: 850 25px/1.18 var(--rounded); letter-spacing: -0.02em; }
+    .hero p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, 0.9); }
+    .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+    #hero-updated { white-space: nowrap; }
+    .refresh { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.18); color: #fff; font: 650 13px/1.2 var(--text); cursor: pointer; }
+    .refresh:hover { background: rgba(255, 255, 255, 0.28); }
+    .refresh:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .refresh svg { width: 14px; height: 14px; }
+    .refresh.spin svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .notice { display: none; gap: 12px; align-items: flex-start; margin: 0 0 22px; padding: 16px 18px; border-radius: 18px; background: #fff6e6; border: 1px solid #f1d3a0; color: var(--amber-ink); font-size: 14px; line-height: 1.5; }
+    .notice.visible { display: flex; }
+    .notice svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; }
+    .notice ul { margin: 0; padding: 0; list-style: none; }
+    .notice li + li { margin-top: 4px; }
+    .notice b { font-weight: 700; }
+
+    .group { margin: 0 0 22px; }
+    .group-title { margin: 0 4px 10px; color: var(--muted); font: 700 13px/1.2 var(--text); letter-spacing: 0.04em; text-transform: uppercase; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .row { padding: 18px 20px 16px; }
+    .row + .row { border-top: 1px solid var(--line); }
+    .row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .row-label { min-width: 0; font: 750 16px/1.3 var(--rounded); letter-spacing: -0.01em; }
+    .row-note { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .pill { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; font: 700 13px/1.2 var(--text); white-space: nowrap; }
+    .pill svg { width: 15px; height: 15px; }
+    .pill.ok { background: rgba(10, 143, 112, 0.11); color: var(--forest); }
+    .pill.degraded { background: rgba(212, 145, 28, 0.14); color: var(--amber-ink); }
+    .pill.outage { background: rgba(200, 68, 58, 0.12); color: var(--red-ink); }
+
+    .bars-wrap { position: relative; margin-top: 14px; }
+    .bars { display: flex; gap: 2px; height: 34px; border-radius: 8px; outline: none; touch-action: manipulation; }
+    .bars:focus-visible { box-shadow: 0 0 0 3px rgba(8, 121, 102, 0.35); }
+    .bar { flex: 1 1 0; min-width: 2px; border-radius: 3px; background: var(--empty); transition: transform 0.12s ease, filter 0.12s ease; cursor: default; }
+    .bar.l0 { background: var(--leaf); }
+    .bar.l1 { background: var(--amber); }
+    .bar.l2 { background: var(--red); }
+    .bar.active { transform: scaleY(1.12); filter: brightness(0.9); }
+    .bars-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .bars-foot b { color: var(--ink); font-weight: 650; }
+    .bars-foot .mid { text-align: center; }
+
+    .tip { position: absolute; z-index: 5; bottom: calc(100% + 10px); width: 228px; max-width: 100%; padding: 10px 12px; border-radius: 14px; background: var(--forest-deep); color: #fff;
+      font-size: 13px; line-height: 1.4; box-shadow: 0 12px 30px rgba(6, 60, 50, 0.28); pointer-events: none; transform: translateX(-50%); }
+    .tip[hidden] { display: none; }
+    .tip::after { content: ""; position: absolute; top: 100%; left: var(--arrow, 50%); margin-left: -6px; border: 6px solid transparent; border-top-color: var(--forest-deep); }
+    .tip-date { display: block; font-weight: 700; }
+    .tip-state { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: rgba(255, 255, 255, 0.9); }
+    .tip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--empty); }
+    .tip-dot.l0 { background: #3ddc97; }
+    .tip-dot.l1 { background: #f2b84b; }
+    .tip-dot.l2 { background: #ff7a6e; }
+    .tip-value { display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.8); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 4px 0; color: var(--muted); font-size: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--empty); }
+    .legend .l0 { background: var(--leaf); }
+    .legend .l1 { background: var(--amber); }
+    .legend .l2 { background: var(--red); }
+    .placeholder { padding: 22px 20px; color: var(--muted); font-size: 14px; }
+    .skeleton { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--beige-deep), #f4eee5, var(--beige-deep)); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+    .skeleton + .skeleton { margin-top: 14px; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .site-footer { margin-top: 38px; padding: 26px 0 max(10px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(10, 90, 73, 0.12); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
     .footer-brand { color: var(--muted); font-size: 13px; }
-    .footer-brand strong { color: var(--forest-deep); font-weight: 800; }
-    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 13px; }
+    .footer-brand strong { color: var(--forest); font-weight: 800; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; }
     .footer-links a:link, .footer-links a:visited { color: var(--muted); text-decoration: none; }
-    .footer-links a:hover { color: var(--forest-deep); }
+    .footer-links a:hover { color: var(--forest); }
+
+    @media (max-width: 560px) {
+      .hero { align-items: flex-start; padding: 22px 20px 20px; border-radius: 22px; }
+      .hero-icon { width: 48px; height: 48px; }
+      .hero-icon svg { width: 25px; height: 25px; }
+      .hero h1 { font-size: 21px; }
+      .row { padding: 16px 16px 14px; }
+      .row-label { font-size: 15px; }
+      .bars { height: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .refresh.spin svg, .skeleton { animation: none; }
+      .bar { transition: none; }
+    }
   </style>
   <link rel="stylesheet" href="/haviko-app.css?v=1">
 </head>
 <body>
   <div id="haviko-dev-banner" style="display:none;position:sticky;top:0;z-index:9999;align-items:center;justify-content:center;gap:10px;padding:10px 16px;background:#ffd54a;color:#5a4300;font:800 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center;">
     <span id="haviko-dev-banner-text"></span>
-    <a href="https://status.haviko.de/" style="color:#5a4300;text-decoration:underline;">Status &rsaquo;</a>
     <button type="button" id="haviko-dev-banner-dismiss" aria-label="Ausblenden" style="border:0;background:none;color:#5a4300;font-weight:900;font-size:17px;padding:0 2px;cursor:pointer;line-height:1;">&times;</button>
   </div>
-  <script>
-  (function () {
-    var KEY = "haviko_dev_banner_dismissed_v1";
-    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-    fetch("https://dlapwemckfhxklytbqkk.supabase.co/rest/v1/rpc/get_system_status", {
-      method: "POST",
-      headers: { apikey: "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN", "Content-Type": "application/json" },
-      body: "{}"
-    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (status) {
-      if (!status || !status.development_banner_enabled) return;
-      var banner = document.getElementById("haviko-dev-banner");
-      document.getElementById("haviko-dev-banner-text").textContent = status.development_banner_message || "Haviko ist aktuell noch in der Entwicklung.";
-      banner.style.display = "flex";
-      document.getElementById("haviko-dev-banner-dismiss").addEventListener("click", function () {
-        banner.style.display = "none";
-        try { localStorage.setItem(KEY, "1"); } catch (e) {}
-      });
-    }).catch(function () {});
-  })();
-  </script>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4.2L2.8 19.5h18.4L12 4.2zM12 10v4.2M12 17h.01"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8 7.2 20l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"/></symbol>
+  </svg>
+
   <main class="shell">
-    <a class="brand" href="https://haviko.de/">
-      <img src="./assets/haviko-app-icon.png" alt="">
-      <span>Haviko</span>
-    </a>
+    <header class="top">
+      <a class="status-brand" href="https://haviko.de/" aria-label="HAVIKO Startseite">
+        <img src="./assets/haviko-wordmark-forest.svg?v=1" alt="haviko" width="92" height="23">
+        <span class="brand-tag">Status</span>
+      </a>
+      <a class="top-link" href="https://support.haviko.de/">Hilfe und Support</a>
+    </header>
 
-    <div class="summary" id="summary">
-      <div class="summary-dot" id="summary-dot" style="background:var(--muted)"></div>
-      <div>
-        <h1 id="summary-title">Status wird geladen…</h1>
-        <p id="summary-subtitle">Einen Moment bitte.</p>
+    <section class="hero" id="hero" data-level="loading" aria-live="polite">
+      <div class="hero-icon" id="hero-icon"><svg aria-hidden="true"><use href="#i-dots"/></svg></div>
+      <div class="hero-text">
+        <h1 id="hero-title">Status wird geladen</h1>
+        <p id="hero-subtitle">Einen Moment bitte.</p>
+        <div class="hero-meta">
+          <span id="hero-updated"></span>
+          <button type="button" class="refresh" id="refresh" aria-label="Status neu laden"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Aktualisieren</button>
+        </div>
       </div>
+    </section>
+
+    <div class="notice" id="notice" role="status"><svg aria-hidden="true"><use href="#i-info"/></svg><div id="notice-body"></div></div>
+
+    <div id="groups">
+      <section class="group">
+        <div class="card"><div class="placeholder"><div class="skeleton" style="width:46%"></div><div class="skeleton"></div><div class="skeleton" style="width:72%"></div></div></div>
+      </section>
     </div>
 
-    <div class="maintenance" id="maintenance"></div>
-
-    <div class="list" id="list">
-      <div class="row"><span class="loading">Komponenten werden geladen…</span></div>
+    <div class="legend" id="legend" hidden>
+      <span><i class="l0"></i>Keine Störungen</span>
+      <span><i class="l1"></i>Teilweise gestört</span>
+      <span><i class="l2"></i>Ausfall</span>
+      <span><i></i>Keine Daten</span>
     </div>
-
-    <p class="updated" id="updated"></p>
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span class="footer-brand"><strong>Haviko</strong> Systemstatus</span>
-        <div class="footer-links">
+        <span class="footer-brand"><strong>HAVIKO</strong> Systemstatus</span>
+        <nav class="footer-links" aria-label="Weitere Seiten">
           <a href="https://haviko.de/datenschutz">Datenschutz</a>
           <a href="https://haviko.de/impressum">Impressum</a>
           <a href="https://support.haviko.de/">Support</a>
           <a href="https://haviko.de/">haviko.de</a>
-        </div>
+        </nav>
       </div>
     </footer>
   </main>
 
   <script>
-    const SUPABASE_URL = "https://dlapwemckfhxklytbqkk.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN";
+  (function () {
+    "use strict";
+    var SUPABASE_URL = "https://dlapwemckfhxklytbqkk.supabase.co";
+    var SUPABASE_KEY = "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN";
+    var BANNER_KEY = "haviko_dev_banner_dismissed_v1";
+    var REFRESH_MS = 60000;
+
+    // Gruppen der Statusseite (Reihenfolge innerhalb einer Gruppe kommt aus der Datenbank)
+    var GROUPS = [
+      ["Gastronomie", ["app", "team_app", "courier_app", "guest_portal", "kiosk_app", "direct_orders", "delivery", "dashboard", "reservations"]],
+      ["Kasse und Betrieb", ["payments_pos", "printing", "shifts"]],
+      ["Konto und Anmeldung", ["haviko_id", "login_approval"]],
+      ["Web und Studio", ["studio", "tools", "websites", "website"]],
+      ["Assistent und Benachrichtigungen", ["haviki_chat", "email_delivery", "push_notifications"]],
+      ["Plattform", ["database", "files"]]
+    ];
+    var STATUS = {
+      operational: { cls: "ok", icon: "i-ok", text: "Betriebsbereit" },
+      degraded: { cls: "degraded", icon: "i-warn", text: "Gestört" },
+      outage: { cls: "outage", icon: "i-down", text: "Ausgefallen" }
+    };
+    var LEVEL_TEXT = ["Keine Störungen", "Teilweise gestört", "Ausfall"];
+
+    var state = { data: null, loading: false, timer: null };
+    var pctFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
+    var $ = function (id) { return document.getElementById(id); };
 
     function escapeHTML(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+    function icon(id) { return '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+    function pct(value) { return pctFormat.format(value) + " %"; }
+
+    function componentStatus(c) {
+      if (c.status && STATUS[c.status]) return c.status;
+      return c.isOperational ? "operational" : "degraded";
     }
 
-    async function loadStatus() {
-      const startedAt = Date.now();
-      const minLoadingDuration = 550;
-      try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_system_status`, {
-          method: "POST",
-          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-          body: "{}"
-        });
-        if (!response.ok) throw new Error("Status konnte nicht geladen werden.");
-        const status = await response.json();
-        const elapsed = Date.now() - startedAt;
-        if (elapsed < minLoadingDuration) {
-          await new Promise((resolve) => setTimeout(resolve, minLoadingDuration - elapsed));
-        }
-        render(status);
-      } catch (error) {
-        const elapsed = Date.now() - startedAt;
-        if (elapsed < minLoadingDuration) {
-          await new Promise((resolve) => setTimeout(resolve, minLoadingDuration - elapsed));
-        }
-        document.getElementById("summary-title").textContent = "Status nicht verfügbar";
-        document.getElementById("summary-subtitle").textContent = "Bitte versuche es in Kürze erneut.";
-        document.getElementById("list").innerHTML = "";
+    // Tag i (0 = ältester) als Datum; uptimeFrom ist ein Kalendertag in Berlin (JJJJ-MM-TT)
+    function dayDate(from, i) {
+      var p = String(from || "").split("-").map(Number);
+      if (p.length !== 3 || p.some(isNaN)) {
+        var d = new Date();
+        d.setDate(d.getDate() - (89 - i));
+        return d;
       }
+      return new Date(p[0], p[1] - 1, p[2] + i, 12);
     }
 
-    function render(status) {
-      const components = Array.isArray(status.components) ? status.components : [];
-      const allOperational = components.every((c) => c.isOperational);
+    function dayLevel(value, level) {
+      if (value == null) return null;
+      var byValue = value < 95 ? 2 : value < 99 ? 1 : 0;
+      return Math.max(Number(level) || 0, byValue);
+    }
 
-      const degraded = components.filter((c) => !c.isOperational);
-      const summaryDot = document.getElementById("summary-dot");
-      const summaryTitle = document.getElementById("summary-title");
-      const summarySubtitle = document.getElementById("summary-subtitle");
-      if (status.maintenance_mode) {
-        summaryDot.style.background = "var(--red)";
-        summaryTitle.textContent = "Wartungsarbeiten";
-        summarySubtitle.textContent = "Haviko ist aktuell eingeschränkt verfügbar.";
-      } else if (status.globalIncidentMessage) {
-        summaryDot.style.background = "var(--red)";
-        summaryTitle.textContent = "Eingeschränkte Funktion";
-        summarySubtitle.textContent = status.globalIncidentMessage;
-      } else if (allOperational) {
-        summaryDot.style.background = "var(--green)";
-        summaryTitle.textContent = "Alle Systeme funktionieren";
-        summarySubtitle.textContent = "Keine bekannten Störungen.";
-      } else if (degraded.length === 1) {
-        summaryDot.style.background = "var(--red)";
-        summaryTitle.textContent = "Eingeschränkte Funktion";
-        summarySubtitle.textContent = degraded[0].note?.trim()
-          || `Es gibt momentan Störungen im Bereich ${degraded[0].label}.`;
+    function visibleDays() {
+      var w = window.innerWidth || 1024;
+      return w >= 720 ? 90 : w >= 480 ? 60 : 30;
+    }
+
+    /* ---------- Kopfbereich ---------- */
+    function renderHero(data) {
+      var comps = Array.isArray(data.components) ? data.components : [];
+      var outage = comps.filter(function (c) { return componentStatus(c) === "outage"; });
+      var degraded = comps.filter(function (c) { return componentStatus(c) === "degraded"; });
+      var level, title, subtitle, iconId;
+      if (data.maintenance_mode) {
+        level = "maintenance"; iconId = "i-tool"; title = "Wartungsarbeiten";
+        subtitle = data.maintenance_message || "HAVIKO ist gerade eingeschränkt verfügbar.";
+      } else if (outage.length) {
+        level = "outage"; iconId = "i-down";
+        title = outage.length === 1 ? "Ausfall in einem Bereich" : "Ausfall in " + outage.length + " Bereichen";
+        subtitle = "Betroffen: " + outage.map(function (c) { return c.label; }).join(", ") + ". Wir arbeiten daran.";
+      } else if (degraded.length) {
+        level = "degraded"; iconId = "i-warn"; title = "Teilweise gestört";
+        subtitle = degraded.length === 1
+          ? ((degraded[0].note || "").trim() || "Es gibt gerade Einschränkungen im Bereich " + degraded[0].label + ".")
+          : "Es gibt gerade Einschränkungen in mehreren Bereichen: " + degraded.map(function (c) { return c.label; }).join(", ") + ".";
       } else {
-        summaryDot.style.background = "var(--red)";
-        summaryTitle.textContent = "Eingeschränkte Funktion";
-        summarySubtitle.textContent = `Es gibt momentan Störungen in mehreren Bereichen: ${degraded.map((c) => c.label).join(", ")}.`;
+        level = "operational"; iconId = "i-ok"; title = "Alle Systeme funktionieren"; subtitle = "Keine bekannten Störungen.";
       }
-
-      const maintenanceEl = document.getElementById("maintenance");
-      if (status.maintenance_mode && status.maintenance_message) {
-        maintenanceEl.textContent = status.maintenance_message;
-        maintenanceEl.classList.add("visible");
-      } else if (!status.maintenance_mode && status.globalIncidentMessage) {
-        maintenanceEl.textContent = status.globalIncidentMessage;
-        maintenanceEl.classList.add("visible");
-      } else {
-        maintenanceEl.classList.remove("visible");
-      }
-
-      const listEl = document.getElementById("list");
-      listEl.innerHTML = components.length
-        ? components.map((component) => `
-          <div class="row">
-            <span class="row-dot" style="background:${component.isOperational ? "var(--green)" : "var(--red)"}"></span>
-            <span class="row-label">${escapeHTML(component.label)}</span>
-            ${component.note ? `<span class="row-note">${escapeHTML(component.note)}</span>` : ""}
-            <span class="row-status ${component.isOperational ? "ok" : "down"}">${component.isOperational ? "Betriebsbereit" : "Gestört"}</span>
-          </div>`).join("")
-        : `<div class="row"><span class="loading">Keine Komponenten hinterlegt.</span></div>`;
-
-      const formatted = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" }).format(new Date());
-      document.getElementById("updated").textContent = `Zuletzt aktualisiert: ${formatted}`;
+      $("hero").setAttribute("data-level", level);
+      $("hero-icon").innerHTML = icon(iconId);
+      $("hero-title").textContent = title;
+      $("hero-subtitle").textContent = subtitle;
+      var at = data.checkedAt || data.updatedAt;
+      var when = at ? new Date(at) : new Date();
+      if (isNaN(when.getTime())) when = new Date();
+      $("hero-updated").textContent = "Zuletzt aktualisiert: " + new Intl.DateTimeFormat("de-DE", {
+        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+      }).format(when) + " Uhr";
     }
 
-    loadStatus();
-    setInterval(loadStatus, 60000);
+    function renderNotice(data) {
+      var comps = Array.isArray(data.components) ? data.components : [];
+      var notes = comps.filter(function (c) { return (c.note || "").trim(); });
+      var items = [];
+      if (data.maintenance_mode && data.maintenance_message) items.push("<li>" + escapeHTML(data.maintenance_message) + "</li>");
+      notes.forEach(function (c) {
+        items.push("<li><b>" + escapeHTML(c.label) + ":</b> " + escapeHTML(c.note.trim()) + "</li>");
+      });
+      $("notice-body").innerHTML = items.length ? "<ul>" + items.join("") + "</ul>" : "";
+      $("notice").classList.toggle("visible", items.length > 0);
+    }
+
+    /* ---------- Komponenten ---------- */
+    function barsHTML(c, from, days) {
+      var values = Array.isArray(c.uptime) ? c.uptime : null;
+      if (!values || values.length < 2) return "";
+      var levels = Array.isArray(c.uptimeLevel) ? c.uptimeLevel : [];
+      var start = Math.max(0, values.length - days);
+      var bars = "";
+      for (var i = start; i < values.length; i++) {
+        var lv = dayLevel(values[i], levels[i]);
+        bars += '<span class="bar' + (lv == null ? "" : " l" + lv) + '" data-i="' + i + '"></span>';
+      }
+      var avail = c.availability == null ? "Noch keine Messwerte" : "<b>" + escapeHTML(pct(c.availability)) + "</b> verfügbar in 90 Tagen";
+      var label = c.availability == null
+        ? "Verfügbarkeit von " + c.label + ": noch keine Messwerte"
+        : "Verfügbarkeit von " + c.label + " in den letzten 90 Tagen: " + pct(c.availability) + ". Mit den Pfeiltasten einzelne Tage ansehen.";
+      return '<div class="bars-wrap">'
+        + '<div class="bars" tabindex="0" role="group" aria-label="' + escapeHTML(label) + '" data-slug="' + escapeHTML(c.slug) + '" data-from="' + escapeHTML(from) + '">' + bars + "</div>"
+        + '<div class="tip" hidden></div>'
+        + '<div class="bars-foot"><span>vor ' + days + " Tagen</span><span class=\"mid\">" + avail + "</span><span>Heute</span></div>"
+        + "</div>";
+    }
+
+    function rowHTML(c, from, days) {
+      var st = STATUS[componentStatus(c)];
+      var note = (c.note || "").trim();
+      return '<div class="row">'
+        + '<div class="row-head"><span class="row-label">' + escapeHTML(c.label) + "</span>"
+        + '<span class="pill ' + st.cls + '">' + icon(st.icon) + escapeHTML(st.text) + "</span></div>"
+        + (note ? '<p class="row-note">' + escapeHTML(note) + "</p>" : "")
+        + barsHTML(c, from, days)
+        + "</div>";
+    }
+
+    function renderGroups(data) {
+      var comps = Array.isArray(data.components) ? data.components : [];
+      var days = visibleDays();
+      var from = data.uptimeFrom || "";
+      if (!comps.length) {
+        $("groups").innerHTML = '<section class="group"><div class="card"><p class="placeholder">Zurzeit sind keine Dienste hinterlegt.</p></div></section>';
+        $("legend").hidden = true;
+        return;
+      }
+      var used = {};
+      var html = "";
+      GROUPS.forEach(function (g) {
+        var list = comps.filter(function (c) { return g[1].indexOf(c.slug) !== -1; });
+        list.forEach(function (c) { used[c.slug] = true; });
+        if (list.length) html += groupHTML(g[0], list, from, days);
+      });
+      var rest = comps.filter(function (c) { return !used[c.slug]; });
+      if (rest.length) html += groupHTML("Weitere Dienste", rest, from, days);
+      $("groups").innerHTML = html;
+      $("legend").hidden = !comps.some(function (c) { return Array.isArray(c.uptime); });
+      document.querySelectorAll(".bars").forEach(bindBars);
+    }
+
+    function groupHTML(title, list, from, days) {
+      return '<section class="group" aria-label="' + escapeHTML(title) + '"><h2 class="group-title">' + escapeHTML(title) + "</h2>"
+        + '<div class="card">' + list.map(function (c) { return rowHTML(c, from, days); }).join("") + "</div></section>";
+    }
+
+    /* ---------- Tooltip je Tag (Maus, Tippen, Tastatur) ---------- */
+    function findComponent(slug) {
+      var comps = (state.data && state.data.components) || [];
+      for (var i = 0; i < comps.length; i++) if (comps[i].slug === slug) return comps[i];
+      return null;
+    }
+
+    function showTip(barsEl, i) {
+      var c = findComponent(barsEl.getAttribute("data-slug"));
+      if (!c) return;
+      var bar = barsEl.querySelector('.bar[data-i="' + i + '"]');
+      if (!bar) return;
+      barsEl.querySelectorAll(".bar.active").forEach(function (b) { b.classList.remove("active"); });
+      bar.classList.add("active");
+      barsEl.setAttribute("data-active", i);
+      var value = c.uptime[i];
+      var lv = dayLevel(value, (c.uptimeLevel || [])[i]);
+      var date = dayDate(barsEl.getAttribute("data-from"), i);
+      var isToday = i === c.uptime.length - 1;
+      var dateText = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "long", year: "numeric" }).format(date);
+      var tip = barsEl.parentNode.querySelector(".tip");
+      tip.innerHTML = '<span class="tip-date">' + escapeHTML((isToday ? "Heute, " : "") + dateText) + "</span>"
+        + '<span class="tip-state"><i class="tip-dot' + (lv == null ? "" : " l" + lv) + '"></i>' + escapeHTML(lv == null ? "Keine Daten" : LEVEL_TEXT[lv]) + "</span>"
+        + (value == null ? "" : '<span class="tip-value">Verfügbarkeit ' + escapeHTML(pct(value)) + "</span>");
+      tip.hidden = false;
+      var wrap = barsEl.parentNode.getBoundingClientRect();
+      var b = bar.getBoundingClientRect();
+      var center = b.left - wrap.left + b.width / 2;
+      tip.style.left = "0px";
+      var half = Math.min(tip.offsetWidth, wrap.width) / 2;
+      var left = Math.min(Math.max(center, half), wrap.width - half);
+      tip.style.left = left + "px";
+      tip.style.setProperty("--arrow", Math.min(Math.max(center - left + half, 14), half * 2 - 14) + "px");
+      barsEl.setAttribute("aria-description", tip.textContent);
+    }
+
+    function hideTip(barsEl) {
+      var tip = barsEl.parentNode.querySelector(".tip");
+      if (tip) tip.hidden = true;
+      barsEl.querySelectorAll(".bar.active").forEach(function (b) { b.classList.remove("active"); });
+    }
+
+    function bindBars(barsEl) {
+      var indexOf = function (target) {
+        var bar = target && target.closest ? target.closest(".bar") : null;
+        return bar ? Number(bar.getAttribute("data-i")) : null;
+      };
+      barsEl.addEventListener("pointermove", function (e) {
+        var i = indexOf(e.target);
+        if (i != null) showTip(barsEl, i);
+      });
+      barsEl.addEventListener("pointerdown", function (e) {
+        var i = indexOf(e.target);
+        if (i != null) showTip(barsEl, i);
+      });
+      barsEl.addEventListener("pointerleave", function (e) {
+        if (e.pointerType === "mouse") hideTip(barsEl);
+      });
+      barsEl.addEventListener("focus", function () {
+        var last = barsEl.querySelector(".bar:last-child");
+        showTip(barsEl, Number(barsEl.getAttribute("data-active") || (last && last.getAttribute("data-i")) || 0));
+      });
+      barsEl.addEventListener("blur", function () { hideTip(barsEl); });
+      barsEl.addEventListener("keydown", function (e) {
+        var bars = barsEl.querySelectorAll(".bar");
+        if (!bars.length) return;
+        var first = Number(bars[0].getAttribute("data-i"));
+        var last = Number(bars[bars.length - 1].getAttribute("data-i"));
+        var cur = Number(barsEl.getAttribute("data-active") || last);
+        var next = null;
+        if (e.key === "ArrowLeft") next = Math.max(first, cur - 1);
+        else if (e.key === "ArrowRight") next = Math.min(last, cur + 1);
+        else if (e.key === "Home") next = first;
+        else if (e.key === "End") next = last;
+        else if (e.key === "Escape") { hideTip(barsEl); return; }
+        if (next == null) return;
+        e.preventDefault();
+        showTip(barsEl, next);
+      });
+    }
+
+    document.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest(".bars")) return;
+      document.querySelectorAll(".bars").forEach(hideTip);
+    });
+
+    /* ---------- Hinweis "in Entwicklung" (gleiche Abfrage) ---------- */
+    function renderBanner(data) {
+      try { if (localStorage.getItem(BANNER_KEY)) return; } catch (e) {}
+      var banner = $("haviko-dev-banner");
+      if (!data.development_banner_enabled) { banner.style.display = "none"; return; }
+      $("haviko-dev-banner-text").textContent = data.development_banner_message || "HAVIKO ist gerade noch in der Entwicklung.";
+      banner.style.display = "flex";
+    }
+    $("haviko-dev-banner-dismiss").addEventListener("click", function () {
+      $("haviko-dev-banner").style.display = "none";
+      try { localStorage.setItem(BANNER_KEY, "1"); } catch (e) {}
+    });
+
+    /* ---------- Laden ---------- */
+    function render(data) {
+      state.data = data;
+      renderHero(data);
+      renderNotice(data);
+      renderGroups(data);
+      renderBanner(data);
+    }
+
+    function renderError() {
+      if (state.data) {
+        $("hero-updated").textContent = "Neue Daten konnten gerade nicht geladen werden. Angezeigt wird der letzte Stand.";
+        return;
+      }
+      $("hero").setAttribute("data-level", "unknown");
+      $("hero-icon").innerHTML = icon("i-info");
+      $("hero-title").textContent = "Status gerade nicht abrufbar";
+      $("hero-subtitle").textContent = "Bitte versuche es in Kürze erneut.";
+      $("hero-updated").textContent = "";
+      $("groups").innerHTML = "";
+      $("legend").hidden = true;
+    }
+
+    function load() {
+      if (state.loading) return;
+      state.loading = true;
+      $("refresh").classList.add("spin");
+      var started = Date.now();
+      fetch(SUPABASE_URL + "/rest/v1/rpc/get_system_status", {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: "{}",
+        cache: "no-store"
+      }).then(function (r) {
+        if (!r.ok) throw new Error("status " + r.status);
+        return r.json();
+      }).then(function (data) {
+        if (!data || typeof data !== "object") throw new Error("leer");
+        render(data);
+      }).catch(renderError).then(function () {
+        var wait = Math.max(0, 400 - (Date.now() - started));
+        setTimeout(function () { $("refresh").classList.remove("spin"); }, wait);
+        state.loading = false;
+      });
+    }
+
+    function schedule() {
+      clearInterval(state.timer);
+      state.timer = setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
+    }
+
+    $("refresh").addEventListener("click", load);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+    var lastDays = visibleDays();
+    window.addEventListener("resize", function () {
+      var d = visibleDays();
+      if (d !== lastDays && state.data) { lastDays = d; renderGroups(state.data); }
+    });
+
+    load();
+    schedule();
+  })();
   </script>
 </body>
 </html>
