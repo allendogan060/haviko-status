@@ -68,7 +68,7 @@
     var level, title, subtitle, iconId;
     if (data.maintenance_mode) {
       level = "maintenance"; iconId = "i-tool"; title = "Wartungsarbeiten";
-      subtitle = data.maintenance_message || "HAVIKO ist gerade eingeschränkt verfügbar.";
+      subtitle = data.maintenance_message || "haviko. ist gerade eingeschränkt verfügbar.";
     } else if (outage.length) {
       level = "outage"; iconId = "i-down";
       title = outage.length === 1 ? "Ausfall in einem Bereich" : "Ausfall in " + outage.length + " Bereichen";
@@ -257,7 +257,7 @@
     try { if (localStorage.getItem(BANNER_KEY)) return; } catch (e) {}
     var banner = $("haviko-dev-banner");
     if (!data.development_banner_enabled) { banner.style.display = "none"; return; }
-    $("haviko-dev-banner-text").textContent = data.development_banner_message || "HAVIKO ist gerade noch in der Entwicklung.";
+    $("haviko-dev-banner-text").textContent = data.development_banner_message || "haviko. ist gerade noch in der Entwicklung.";
     banner.style.display = "flex";
   }
   $("haviko-dev-banner-dismiss").addEventListener("click", function () {
