@@ -143,7 +143,7 @@
     var days = visibleDays();
     var from = data.uptimeFrom || "";
     if (!comps.length) {
-      $("groups").innerHTML = '<section class="group"><div class="card"><p class="placeholder">Zurzeit sind keine Dienste hinterlegt.</p></div></section>';
+      $("groups").innerHTML = '<section class="group"><div class="card"><div class="state-illu" data-illu-slot="empty-generic" data-illu-size="130"></div><p class="placeholder">Zurzeit sind keine Dienste hinterlegt.</p></div></section>';
       $("legend").hidden = true;
       return;
     }
@@ -284,7 +284,7 @@
     $("hero-title").textContent = "Status gerade nicht abrufbar";
     $("hero-subtitle").textContent = "Bitte versuche es in Kürze erneut.";
     $("hero-updated").textContent = "";
-    $("groups").innerHTML = "";
+    $("groups").innerHTML = '<div class="state-illu" data-illu-slot="offline"></div>';
     $("legend").hidden = true;
   }
 

@@ -117,6 +117,9 @@
     .legend .l1 { background: var(--amber); }
     .legend .l2 { background: var(--red); }
     .placeholder { padding: 22px 20px; color: var(--muted); font-size: 14px; }
+    .state-illu { display: flex; justify-content: center; padding: 26px 0 0; }
+    .state-illu svg { max-width: 100%; height: auto; }
+    .card .state-illu + .placeholder { text-align: center; padding-top: 8px; }
     .skeleton { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--beige-deep), #f4eee5, var(--beige-deep)); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
     .skeleton + .skeleton { margin-top: 14px; }
     @keyframes shimmer { to { background-position: -200% 0; } }
@@ -212,6 +215,7 @@
     </footer>
   </main>
 
-  <script src="./status.js?v=1"></script>
+  <script src="./status.js?v=2"></script>
+  <script type="module" src="./status-illu.js?v=1"></script>
 </body>
 </html>
